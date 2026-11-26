@@ -9,29 +9,27 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CompareX" },
+      { title: "CompareX — student services in Vienna" },
       {
         name: "description",
         content:
-          "Compare student housing, mobile, transport, gyms and streaming in Vienna and Milan, then build one monthly package.",
+          "Compare mobile, housing, transport, gyms and streaming for students in Vienna. Free to use. CompareX is an intermediary, not the provider.",
       },
-      { name: "theme-color", content: "#f7f4ee" },
+      { name: "theme-color", content: "#0e2a4a" },
     ],
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
-      },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap",
+      },
     ],
   }),
   component: () => (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="antialiased" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

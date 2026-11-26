@@ -1,227 +1,252 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { getCategory, getOffer } from "@/data/catalog";
-import { deletePackage, getAccount, type AccountSnapshot, type SavedPackage } from "@/lib/account.functions";
-import { RedirectToSignIn, UserButton } from "@/lib/auth/gates";
-import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { formatEuro } from "@/lib/money";
-import { linesFromPicks, summarize, type Pick } from "@/lib/package-math";
-import { usePackageStore } from "@/lib/package-store";
 import { Container } from "@/components/shell";
-import { buttonVariants } from "@/components/ui/button";
+import { getOffer } from "@/data/catalog";
+import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import {
+  cancelMobileDraft,
+  getDashboard,
+  recordHandoff,
+  type DashboardData,
+  type MobileDraft,
+} from "@/lib/one.functions";
 
 export const Route = createFileRoute("/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard · CompareX" }] }),
   component: DashboardPage,
 });
 
 function DashboardPage() {
   const { user, isPending } = useCurrentUserState();
-  const [snap, setSnap] = useState<AccountSnapshot | null>(null);
+  const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const recent = usePackageStore((state) => state.recent);
-  const picks = usePackageStore((state) => state.picks);
-  const budget = usePackageStore((state) => state.budget);
-  const city = usePackageStore((state) => state.city);
-  const replaceAll = usePackageStore((state) => state.replaceAll);
-  const working = summarize(linesFromPicks(picks), budget);
+  const [note, setNote] = useState<string | null>(null);
+
+  function reload() {
+    return getDashboard()
+      .then((next) => {
+        setData(next);
+        setError(null);
+      })
+      .catch(() => setError("The dashboard could not be loaded."));
+  }
 
   useEffect(() => {
-    if (!user?.id) return;
-    let cancel = false;
-    getAccount()
+    const userId = user?.id;
+    if (!userId) return;
+    let cancelled = false;
+    getDashboard()
       .then((next) => {
-        if (!cancel) setSnap(next);
+        if (!cancelled) setData(next);
       })
       .catch(() => {
-        if (!cancel) setError("Your account could not be loaded.");
+        if (!cancelled) setError("The dashboard could not be loaded.");
       });
     return () => {
-      cancel = true;
+      cancelled = true;
     };
   }, [user?.id]);
 
-  if (isPending) {
+  if (isPending || (user && !data && !error)) {
     return (
-      <Container className="py-10">
-        <div className="h-8 w-48 animate-pulse rounded-md bg-card" />
-        <div className="mt-6 h-32 animate-pulse rounded-md bg-card" />
+      <Container className="py-12">
+        <div className="h-48 animate-pulse rounded-xl bg-wash" />
       </Container>
     );
   }
-  if (!user) return <RedirectToSignIn />;
-
-  const name = snap?.profile?.displayName || user.displayName || "there";
+  if (!user) return <Navigate to="/login" search={{ from: "/dashboard" }} />;
 
   return (
-    <Container className="py-10">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm text-muted">Dashboard</p>
-          <h1 className="mt-1 text-5xl">Hello, {name}</h1>
-        </div>
-        <UserButton />
-      </div>
+    <Container className="py-8 sm:py-12">
+      <p className="text-sm font-medium text-navy">CompareX One</p>
+      <h1 className="mt-2 text-3xl">Your services</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted">
-        Saved offers, handoffs you started, and packages on your account. A handoff means you opened the provider. It is never a confirmed contract.
+        Mobile comes first. Each card is a CompareX record: the tariff you selected, the price we cited, and a status
+        CompareX itself created. Submitted, pending, approved, rejected and activated are not shown, because no
+        provider has confirmed them.
       </p>
-      {error ? <p className="mt-4 text-sm">{error}</p> : null}
+      {error ? <p className="mt-4 text-sm text-navy">{error}</p> : null}
+      {note ? <p className="mt-4 text-sm text-navy">{note}</p> : null}
 
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold">On this device</h2>
-        <p className="mt-1 text-sm text-muted">
-          Working package for {city === "vienna" ? "Vienna" : "Milan"} · {formatEuro(working.total)}
-          {working.comparable ? (working.within ? " inside budget" : " over budget") : ""}.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link to="/package-builder" className={buttonVariants({ variant: "navy" })}>
-            Edit package
-          </Link>
-          <Link to="/checkout" className={buttonVariants({ variant: "secondary" })}>
-            Review providers
+      <section className="mt-8">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="text-xl">Mobile</h2>
+          <Link to="/one" search={{ offer: "" }} className="text-sm font-medium text-navy">
+            Add a tariff
           </Link>
         </div>
+        {data && data.drafts.length === 0 ? (
+          <p className="mt-3 rounded-xl border border-line bg-card p-5 text-sm text-muted">
+            No mobile tariff yet.{" "}
+            <Link to="/search" search={{ q: "", city: "vienna", category: "mobile" }} className="text-navy">
+              Compare tariffs
+            </Link>{" "}
+            and select spusu or yesss!.
+          </p>
+        ) : (
+          <div className="mt-3 grid gap-3">
+            {data?.drafts.map((draft) => (
+              <MobileCard
+                key={draft.id}
+                draft={draft}
+                onNote={setNote}
+                onReload={() => void reload()}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">Saved packages</h2>
-        {!snap ? <p className="mt-3 text-sm text-muted">Loading your packages…</p> : null}
-        {snap && snap.packages.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">None yet. Build a package and save it from the builder.</p>
-        ) : null}
-        <ul className="mt-3 divide-y divide-line border-y border-line">
-          {snap?.packages.map((item) => (
-            <PackageRow
-              key={item.id}
-              item={item}
-              onOpen={() => {
-                const picksNext: Partial<Record<string, Pick>> = {};
-                for (const row of item.items) {
-                  picksNext[row.category] = { offerId: row.offerId, userMonthly: row.userMonthly };
-                }
-                replaceAll({
-                  city: item.city,
-                  budget: item.budget,
-                  picks: picksNext as Partial<Record<import("@/data/catalog").CategoryId, Pick>>,
-                });
-              }}
-              onDelete={async () => {
-                await deletePackage({ data: item.id });
-                setSnap(await getAccount());
-              }}
-            />
-          ))}
-        </ul>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold">Favorites</h2>
-        {snap && snap.favoriteIds.length === 0 ? <p className="mt-3 text-sm text-muted">No favorites yet.</p> : null}
-        <ul className="mt-3 divide-y divide-line border-y border-line">
-          {snap?.favoriteIds.map((id) => {
-            const offer = getOffer(id);
-            return (
-              <li key={id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                {offer ? (
-                  <Link to="/offers/$id" params={{ id }} className="font-medium hover:text-action">
-                    {offer.provider} · {offer.name}
-                  </Link>
-                ) : (
-                  <span>Removed from the catalog</span>
-                )}
-                <span className="text-muted">{offer ? getCategory(offer.category).label : ""}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold">Provider handoffs</h2>
+        <h2 className="text-xl">Saved packages</h2>
         <p className="mt-1 text-sm text-muted">
-          Statuses stop at “handoff started”. CompareX has no provider webhook, so nothing here can become confirmed.
+          A package is your shortlist. It is not a purchase, and CompareX does not take payment for it.
         </p>
-        <ul className="mt-3 divide-y divide-line border-y border-line">
-          {(snap?.statuses ?? [])
-            .filter((row) => row.status === "handoff")
-            .map((row) => {
-              const offer = getOffer(row.offerId);
-              return (
-                <li key={row.offerId} className="py-3 text-sm">
-                  <p className="font-medium">{offer ? `${offer.provider} · ${offer.name}` : row.offerId}</p>
-                  <p className="text-muted">Handoff started · not confirmed by the provider</p>
-                </li>
-              );
-            })}
-        </ul>
-        {snap && snap.statuses.every((row) => row.status !== "handoff") ? (
-          <p className="mt-3 text-sm text-muted">You have not opened a provider from a saved flow yet.</p>
-        ) : null}
-      </section>
-
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold">Recently viewed</h2>
-        {recent.length === 0 ? <p className="mt-3 text-sm text-muted">Offers you open will show up here on this device.</p> : null}
-        <ul className="mt-3 divide-y divide-line border-y border-line">
-          {recent.map((id) => {
-            const offer = getOffer(id);
-            if (!offer) return null;
-            return (
-              <li key={id} className="py-3 text-sm">
-                <Link to="/offers/$id" params={{ id }} className="hover:text-action">
-                  {offer.provider} · {offer.name}
-                </Link>
+        {data && data.packages.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">None saved yet. Add offers from a result card, then save the shortlist.</p>
+        ) : (
+          <ul className="mt-3 grid gap-3">
+            {data?.packages.map((pkg) => (
+              <li key={pkg.id} className="rounded-xl border border-line bg-card p-4">
+                <p className="font-medium">{pkg.name}</p>
+                <p className="text-xs text-muted">
+                  {pkg.city === "vienna" ? "Vienna" : "Milan"} · saved {formatWhen(pkg.createdAt)}
+                </p>
+                <ul className="mt-2 text-sm">
+                  {pkg.offerIds.map((id) => {
+                    const offer = getOffer(id);
+                    return <li key={id}>{offer ? `${offer.provider} · ${offer.name}` : id}</li>;
+                  })}
+                </ul>
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+        )}
       </section>
 
-      <p className="mt-10 text-sm">
-        <Link to="/account" className="text-action">Account and privacy settings</Link>
-      </p>
+      {data?.profile ? (
+        <section className="mt-10 rounded-xl border border-line bg-card p-5 text-sm">
+          <h2 className="text-xl">Profile on file</h2>
+          <p className="mt-2">
+            {data.profile.firstName} {data.profile.lastName} · {data.profile.email}
+          </p>
+          <p className="text-muted">
+            {data.profile.addressLine}, {data.profile.postalCode} · {data.profile.university || "University not set"}
+          </p>
+          <Link to="/one" search={{ offer: "" }} className="mt-3 inline-block text-navy">
+            Update while saving a tariff
+          </Link>
+        </section>
+      ) : null}
     </Container>
   );
 }
 
-function PackageRow({
-  item,
-  onOpen,
-  onDelete,
+function MobileCard({
+  draft,
+  onNote,
+  onReload,
 }: {
-  item: SavedPackage;
-  onOpen: () => void;
-  onDelete: () => Promise<void>;
+  draft: MobileDraft;
+  onNote: (value: string | null) => void;
+  onReload: () => void;
 }) {
-  const picks = Object.fromEntries(
-    item.items.map((row) => [row.category, { offerId: row.offerId, userMonthly: row.userMonthly }]),
-  ) as Partial<Record<import("@/data/catalog").CategoryId, Pick>>;
-  const math = summarize(linesFromPicks(picks), item.budget);
-  const [busy, setBusy] = useState(false);
+  const open = draft.status === "draft";
+  const status = open ? "Draft" : "Cancelled";
+  const next = !open
+    ? "You closed this draft in CompareX. The provider was not asked to cancel a contract."
+    : draft.handoffAt
+      ? "You opened the provider site yourself. That visit is logged. It is not an application, and CompareX still has no confirmation."
+      : "Keep the draft here, or open the provider website yourself. CompareX cannot submit it.";
+
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 py-4">
-      <div>
-        <p className="font-medium">{item.name}</p>
-        <p className="text-sm text-muted">
-          {item.city === "vienna" ? "Vienna" : "Milan"} · {item.items.length} services · {formatEuro(math.total)} of {formatEuro(item.budget)}
+    <article className="rounded-xl border border-line bg-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">Mobile</p>
+          <h3 className="text-xl">{draft.offerName}</h3>
+        </div>
+        <p className="rounded-md bg-wash px-3 py-1 text-sm font-medium">{status}</p>
+      </div>
+      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        <Item label="Selected tariff" value={draft.offerName} />
+        <Item label="Provider" value={draft.providerName} />
+        <Item label="Monthly price" value={draft.monthlyLabel} />
+        <Item
+          label="Application status"
+          value={open ? "Draft — stored in CompareX, not sent" : "Cancelled — closed by you in CompareX"}
+        />
+        <Item label="Submission date" value="Not submitted" />
+        <Item label="Contract confirmation" value="Not confirmed" />
+        <Item label="Activation status" value="Not activated" />
+        <Item label="Next step" value={next} />
+      </dl>
+      <div className="mt-4 rounded-lg bg-wash p-4">
+        <p className="text-sm font-medium">Referral record</p>
+        <p className="mt-1 text-xs text-muted">
+          Commission is not recognised. There is no signed agreement, and a draft is not an activated customer.
         </p>
+        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+          <Item label="Customer reference" value={draft.referralRef} />
+          <Item label="Application reference" value={draft.id.slice(0, 8).toUpperCase()} />
+          <Item
+            label="Referral attribution"
+            value={draft.handoffAt ? `Provider site opened ${formatWhen(draft.handoffAt)}` : "Draft saved in CompareX"}
+          />
+          <Item label="Commission amount" value="Not agreed" />
+          <Item label="Commission status" value="Not agreed" />
+          <Item label="Payment date" value="None" />
+        </dl>
       </div>
-      <div className="flex gap-2">
-        <Link to="/package-builder" className={buttonVariants({ variant: "secondary" })} onClick={onOpen}>
-          Open
-        </Link>
-        <button
-          type="button"
-          className={buttonVariants({ variant: "ghost" })}
-          disabled={busy}
-          onClick={() => {
-            setBusy(true);
-            void onDelete().finally(() => setBusy(false));
-          }}
-        >
-          Remove
-        </button>
-      </div>
-    </li>
+      {open ? (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="h-11 rounded-md bg-navy px-4 text-sm font-medium text-white"
+            onClick={() => {
+              onNote(null);
+              recordHandoff({ data: draft.id })
+                .then((result) => {
+                  window.open(result.url, "_blank", "noopener,noreferrer");
+                  onNote(
+                    "The provider site opened in a new tab. CompareX did not submit an application and did not sign a contract.",
+                  );
+                  onReload();
+                })
+                .catch((caught: unknown) =>
+                  onNote(caught instanceof Error ? caught.message : "The handoff was not recorded."),
+                );
+            }}
+          >
+            Open provider site
+          </button>
+          <button
+            type="button"
+            className="h-11 rounded-md border border-line px-4 text-sm"
+            onClick={() => {
+              cancelMobileDraft({ data: draft.id })
+                .then(() => onReload())
+                .catch(() => onNote("The draft could not be cancelled."));
+            }}
+          >
+            Cancel draft
+          </button>
+        </div>
+      ) : null}
+    </article>
   );
+}
+
+function Item({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs font-medium uppercase tracking-wide text-muted">{label}</dt>
+      <dd className="mt-1">{value}</dd>
+    </div>
+  );
+}
+
+function formatWhen(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value || "—";
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }

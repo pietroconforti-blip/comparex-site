@@ -1,131 +1,136 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
-import { categories, cities } from "@/data/catalog";
-import { runSearch } from "@/lib/search";
-import { Container } from "@/components/shell";
-import { OfferResults, ReferenceLegend } from "@/components/offers";
-import { buttonVariants, fieldClass } from "@/components/ui/button";
+import { OfferCard } from "@/components/offer-card";
+import { CityToggle, Container } from "@/components/shell";
+import { categories, isCategoryId, isCityId, type CategoryId, type CityId } from "@/data/catalog";
+import { searchOffers } from "@/lib/search";
 
 type SearchParams = {
-  q?: string;
-  city?: string;
-  category?: string;
-  sort?: string;
-  max?: string;
+  q: string;
+  city: CityId;
+  category?: CategoryId;
 };
 
 export const Route = createFileRoute("/search")({
-  validateSearch: (search: Record<string, unknown>): SearchParams => ({
-    q: typeof search.q === "string" ? search.q : undefined,
-    city: typeof search.city === "string" ? search.city : undefined,
-    category: typeof search.category === "string" ? search.category : undefined,
-    sort: typeof search.sort === "string" ? search.sort : undefined,
-    max: typeof search.max === "string" ? search.max : undefined,
-  }),
-  head: () => ({ meta: [{ title: "Search · CompareX" }] }),
+  validateSearch: (search: Record<string, unknown>): SearchParams => {
+    const category = typeof search.category === "string" && isCategoryId(search.category) ? search.category : undefined;
+    return {
+      q: typeof search.q === "string" ? search.q : "",
+      city: typeof search.city === "string" && isCityId(search.city) ? search.city : "vienna",
+      category,
+    };
+  },
   component: SearchPage,
 });
 
 function SearchPage() {
-  const params = Route.useSearch();
+  const search = Route.useSearch();
   const navigate = useNavigate({ from: "/search" });
-  const [draft, setDraft] = useState(params.q ?? "");
-  const result = runSearch(params);
+  const category = (search.category ?? null) as CategoryId | null;
+  const { results, inferred, budget } = searchOffers({
+    city: search.city,
+    category,
+    query: search.q,
+  });
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    navigate({ search: { ...params, q: draft } });
-  }
-
-  function setFilter(patch: SearchParams) {
-    navigate({ search: { ...params, ...patch } });
+  function update(next: Partial<{ q: string; city: CityId; category?: CategoryId }>) {
+    void navigate({
+      search: {
+        q: next.q ?? search.q,
+        city: next.city ?? search.city,
+        category: "category" in next ? next.category : search.category,
+      },
+    });
   }
 
   return (
-    <Container className="py-10">
-      <h1 className="text-5xl">Search</h1>
-      <p className="mt-3 max-w-2xl text-muted">
-        Try a city, a service and a limit. “Mobile plan with 100 GB” keeps plans whose cited data is at least 100 GB.
-      </p>
-      <form onSubmit={submit} className="mt-6 flex flex-col gap-3 sm:flex-row" role="search">
-        <label className="sr-only" htmlFor="q">
+    <Container className="py-8 sm:py-10">
+      <p className="text-sm font-medium text-navy">Results</p>
+      <h1 className="mt-2 text-3xl">Offers</h1>
+      <form
+        className="mt-6 flex flex-col gap-3"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          update({ q: String(data.get("q") ?? "") });
+        }}
+      >
+        <label className="sr-only" htmlFor="results-q">
           Search
         </label>
-        <input id="q" value={draft} onChange={(event) => setDraft(event.target.value)} className={fieldClass} />
-        <button type="submit" className={buttonVariants({ variant: "navy" })}>
-          Search
-        </button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            id="results-q"
+            name="q"
+            defaultValue={search.q}
+            key={search.q}
+            placeholder="Search tariffs, rooms, passes"
+            className="h-12 w-full rounded-md border border-line bg-card px-4"
+          />
+          <button type="submit" className="h-12 rounded-md bg-navy px-5 text-sm font-medium text-white">
+            Search
+          </button>
+        </div>
       </form>
-      <div className="mt-4 grid gap-3 sm:grid-cols-4">
-        <select
-          aria-label="City filter"
-          value={params.city ?? ""}
-          onChange={(event) => setFilter({ city: event.target.value || undefined })}
-          className={fieldClass}
-        >
-          <option value="">City from the search</option>
-          <option value="all">All cities</option>
-          {cities.map((city) => (
-            <option key={city.id} value={city.id}>
-              {city.name}
-            </option>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <CityToggle city={search.city} onChange={(city) => update({ city })} />
+        <div className="flex flex-wrap gap-2">
+          <FilterChip active={!category} onClick={() => update({ category: undefined })}>
+            All
+          </FilterChip>
+          {categories.map((item) => (
+            <FilterChip
+              key={item.id}
+              active={category === item.id}
+              onClick={() => update({ category: item.id })}
+            >
+              {item.label}
+            </FilterChip>
           ))}
-        </select>
-        <select
-          aria-label="Category filter"
-          value={params.category ?? ""}
-          onChange={(event) => setFilter({ category: event.target.value || undefined })}
-          className={fieldClass}
-        >
-          <option value="">Category from the search</option>
-          <option value="all">All categories</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Sort"
-          value={params.sort ?? result.sort}
-          onChange={(event) => setFilter({ sort: event.target.value })}
-          className={fieldClass}
-        >
-          <option value="relevance">Best match</option>
-          <option value="price-asc">Lowest cited price</option>
-          <option value="price-desc">Highest cited price</option>
-        </select>
-        <input
-          aria-label="Maximum monthly price"
-          inputMode="decimal"
-          placeholder="Max € / month"
-          defaultValue={params.max && params.max !== "none" ? params.max : ""}
-          key={params.max ?? "max"}
-          onBlur={(event) => {
-            const value = event.target.value.trim();
-            setFilter({ max: value ? value : "none" });
-          }}
-          className={fieldClass}
-        />
+        </div>
       </div>
       <p className="mt-4 text-sm text-muted">
-        Showing {result.matches.length} match{result.matches.length === 1 ? "" : "es"}
-        {result.city ? ` in ${result.city === "vienna" ? "Vienna" : "Milan"}` : ""}
-        {result.category ? ` · ${result.category}` : ""}
-        {result.maxPrice != null ? ` · at or under €${result.maxPrice}` : ""}
-        {result.minDataGb != null ? ` · ${result.minDataGb} GB or more` : ""}.
+        {results.length} {results.length === 1 ? "offer" : "offers"}
+        {inferred ? ` · filtered to ${inferred} from your words` : ""}
+        {budget != null ? ` · cited prices above €${budget} hidden` : ""}
       </p>
-      <div className="mt-3 max-w-3xl">
-        <ReferenceLegend />
-      </div>
-      <div className="mt-8">
-        <OfferResults
-          offers={result.matches}
-          related={result.related}
-          note={result.note}
-          empty="Nothing matched. Try a provider name, or clear the price cap."
-        />
-      </div>
+      {results.length === 0 ? (
+        <p className="mt-8 rounded-xl border border-line bg-card p-6 text-sm text-muted">
+          Nothing matched. Try a category, or search without a price. Housing rents are often not listed here because
+          CompareX does not invent them.
+        </p>
+      ) : (
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {results.map((offer) => (
+            <OfferCard key={offer.id} offer={offer} />
+          ))}
+        </div>
+      )}
     </Container>
+  );
+}
+
+function FilterChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={
+        active
+          ? "h-11 rounded-md bg-navy px-3 text-sm font-medium text-white"
+          : "h-11 rounded-md bg-wash px-3 text-sm text-ink"
+      }
+    >
+      {children}
+    </button>
   );
 }

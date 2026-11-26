@@ -10,19 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AccountRouteImport } from './routes/account'
-import { Route as CheckoutRouteImport } from './routes/checkout'
-import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as GymRouteImport } from './routes/gym'
-import { Route as HousingRouteImport } from './routes/housing'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as MobileRouteImport } from './routes/mobile'
-import { Route as PackageBuilderRouteImport } from './routes/package-builder'
+import { Route as OneRouteImport } from './routes/one'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProvidersRouteImport } from './routes/providers'
 import { Route as SearchRouteImport } from './routes/search'
-import { Route as StreamingRouteImport } from './routes/streaming'
-import { Route as TransportRouteImport } from './routes/transport'
 import { Route as OffersIdRouteImport } from './routes/offers/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -31,34 +24,9 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AccountRoute = AccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CheckoutRoute = CheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GymRoute = GymRouteImport.update({
-  id: '/gym',
-  path: '/gym',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HousingRoute = HousingRouteImport.update({
-  id: '/housing',
-  path: '/housing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -66,14 +34,9 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MobileRoute = MobileRouteImport.update({
-  id: '/mobile',
-  path: '/mobile',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PackageBuilderRoute = PackageBuilderRouteImport.update({
-  id: '/package-builder',
-  path: '/package-builder',
+const OneRoute = OneRouteImport.update({
+  id: '/one',
+  path: '/one',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -81,19 +44,14 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProvidersRoute = ProvidersRouteImport.update({
+  id: '/providers',
+  path: '/providers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StreamingRoute = StreamingRouteImport.update({
-  id: '/streaming',
-  path: '/streaming',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TransportRoute = TransportRouteImport.update({
-  id: '/transport',
-  path: '/transport',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OffersIdRoute = OffersIdRouteImport.update({
@@ -109,56 +67,35 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
-  '/checkout': typeof CheckoutRoute
-  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
-  '/gym': typeof GymRoute
-  '/housing': typeof HousingRoute
   '/login': typeof LoginRoute
-  '/mobile': typeof MobileRoute
-  '/package-builder': typeof PackageBuilderRoute
+  '/one': typeof OneRoute
   '/privacy': typeof PrivacyRoute
+  '/providers': typeof ProvidersRoute
   '/search': typeof SearchRoute
-  '/streaming': typeof StreamingRoute
-  '/transport': typeof TransportRoute
   '/offers/$id': typeof OffersIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
-  '/checkout': typeof CheckoutRoute
-  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
-  '/gym': typeof GymRoute
-  '/housing': typeof HousingRoute
   '/login': typeof LoginRoute
-  '/mobile': typeof MobileRoute
-  '/package-builder': typeof PackageBuilderRoute
+  '/one': typeof OneRoute
   '/privacy': typeof PrivacyRoute
+  '/providers': typeof ProvidersRoute
   '/search': typeof SearchRoute
-  '/streaming': typeof StreamingRoute
-  '/transport': typeof TransportRoute
   '/offers/$id': typeof OffersIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
-  '/checkout': typeof CheckoutRoute
-  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
-  '/gym': typeof GymRoute
-  '/housing': typeof HousingRoute
   '/login': typeof LoginRoute
-  '/mobile': typeof MobileRoute
-  '/package-builder': typeof PackageBuilderRoute
+  '/one': typeof OneRoute
   '/privacy': typeof PrivacyRoute
+  '/providers': typeof ProvidersRoute
   '/search': typeof SearchRoute
-  '/streaming': typeof StreamingRoute
-  '/transport': typeof TransportRoute
   '/offers/$id': typeof OffersIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -166,74 +103,46 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/account'
-    | '/checkout'
-    | '/contact'
     | '/dashboard'
-    | '/gym'
-    | '/housing'
     | '/login'
-    | '/mobile'
-    | '/package-builder'
+    | '/one'
     | '/privacy'
+    | '/providers'
     | '/search'
-    | '/streaming'
-    | '/transport'
     | '/offers/$id'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/account'
-    | '/checkout'
-    | '/contact'
     | '/dashboard'
-    | '/gym'
-    | '/housing'
     | '/login'
-    | '/mobile'
-    | '/package-builder'
+    | '/one'
     | '/privacy'
+    | '/providers'
     | '/search'
-    | '/streaming'
-    | '/transport'
     | '/offers/$id'
     | '/api/auth/$'
   id:
     | '__root__'
     | '/'
-    | '/account'
-    | '/checkout'
-    | '/contact'
     | '/dashboard'
-    | '/gym'
-    | '/housing'
     | '/login'
-    | '/mobile'
-    | '/package-builder'
+    | '/one'
     | '/privacy'
+    | '/providers'
     | '/search'
-    | '/streaming'
-    | '/transport'
     | '/offers/$id'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AccountRoute: typeof AccountRoute
-  CheckoutRoute: typeof CheckoutRoute
-  ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
-  GymRoute: typeof GymRoute
-  HousingRoute: typeof HousingRoute
   LoginRoute: typeof LoginRoute
-  MobileRoute: typeof MobileRoute
-  PackageBuilderRoute: typeof PackageBuilderRoute
+  OneRoute: typeof OneRoute
   PrivacyRoute: typeof PrivacyRoute
+  ProvidersRoute: typeof ProvidersRoute
   SearchRoute: typeof SearchRoute
-  StreamingRoute: typeof StreamingRoute
-  TransportRoute: typeof TransportRoute
   OffersIdRoute: typeof OffersIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -247,46 +156,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/account': {
-      id: '/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AccountRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checkout': {
-      id: '/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof CheckoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gym': {
-      id: '/gym'
-      path: '/gym'
-      fullPath: '/gym'
-      preLoaderRoute: typeof GymRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/housing': {
-      id: '/housing'
-      path: '/housing'
-      fullPath: '/housing'
-      preLoaderRoute: typeof HousingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -296,18 +170,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/mobile': {
-      id: '/mobile'
-      path: '/mobile'
-      fullPath: '/mobile'
-      preLoaderRoute: typeof MobileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/package-builder': {
-      id: '/package-builder'
-      path: '/package-builder'
-      fullPath: '/package-builder'
-      preLoaderRoute: typeof PackageBuilderRouteImport
+    '/one': {
+      id: '/one'
+      path: '/one'
+      fullPath: '/one'
+      preLoaderRoute: typeof OneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -317,25 +184,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/providers': {
+      id: '/providers'
+      path: '/providers'
+      fullPath: '/providers'
+      preLoaderRoute: typeof ProvidersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/search': {
       id: '/search'
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/streaming': {
-      id: '/streaming'
-      path: '/streaming'
-      fullPath: '/streaming'
-      preLoaderRoute: typeof StreamingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/transport': {
-      id: '/transport'
-      path: '/transport'
-      fullPath: '/transport'
-      preLoaderRoute: typeof TransportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offers/$id': {
@@ -357,19 +217,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AccountRoute: AccountRoute,
-  CheckoutRoute: CheckoutRoute,
-  ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
-  GymRoute: GymRoute,
-  HousingRoute: HousingRoute,
   LoginRoute: LoginRoute,
-  MobileRoute: MobileRoute,
-  PackageBuilderRoute: PackageBuilderRoute,
+  OneRoute: OneRoute,
   PrivacyRoute: PrivacyRoute,
+  ProvidersRoute: ProvidersRoute,
   SearchRoute: SearchRoute,
-  StreamingRoute: StreamingRoute,
-  TransportRoute: TransportRoute,
   OffersIdRoute: OffersIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

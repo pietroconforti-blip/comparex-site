@@ -47,10 +47,10 @@ export const categories: {
   label: string;
   blurb: string;
 }[] = [
-  { id: "housing", label: "Housing", blurb: "Residences, rooms and shared flats" },
-  { id: "mobile", label: "Mobile", blurb: "SIM cards and data plans" },
-  { id: "transport", label: "Transport", blurb: "Passes, bikes and scooters" },
-  { id: "gym", label: "Gym", blurb: "Memberships and campus sport" },
+  { id: "mobile", label: "Mobile subscriptions", blurb: "Phone plans and data" },
+  { id: "housing", label: "Student accommodation", blurb: "Residences, rooms and shared flats" },
+  { id: "transport", label: "Public transport", blurb: "Passes, bikes and scooters" },
+  { id: "gym", label: "Gym memberships", blurb: "Clubs and campus sport" },
   { id: "streaming", label: "Streaming", blurb: "Music, film and series" },
 ];
 

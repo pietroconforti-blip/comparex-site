@@ -2,29 +2,31 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Container } from "@/components/shell";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({ meta: [{ title: "Privacy · CompareX" }] }),
   component: PrivacyPage,
 });
 
 function PrivacyPage() {
   return (
-    <Container className="py-10">
-      <h1 className="text-5xl">Privacy</h1>
-      <div className="mt-6 max-w-2xl space-y-4 text-sm">
+    <Container className="max-w-3xl py-8 sm:py-12">
+      <h1 className="text-3xl">Privacy and role</h1>
+      <div className="mt-4 grid gap-4 text-sm leading-relaxed text-muted">
         <p>
-          CompareX in this preview stores an account only so you can keep a profile, saved packages, favorites, handoff notes and messages you write yourself. Each of those rows is read and written for the signed-in user only.
+          CompareX stores the profile, consents, shortlists and mobile drafts you save, so you can return to them.
+          That data is tied to your account. It is not sent to spusu, yesss! or any other provider from this product,
+          because no provider API is connected.
         </p>
         <p>
-          The catalog of providers is the same for everyone. It is reference information, not a file about you. Prices marked published or reported are descriptions of public pages, not a claim that a provider shared data with CompareX.
+          A handoff records that you chose to open a provider website. It is an attribution note inside CompareX, not
+          proof that the provider accepted you as a customer.
         </p>
         <p>
-          The working package, recently viewed offers and “site opened” marks also live in this browser until you save a package or open a provider while signed in. Saving copies the package onto your account. Opening a provider records a handoff. It does not record a contract, because no provider confirms one.
+          CompareX is not the mobile operator, landlord, transport company, gym or streaming service. Do not treat a
+          draft as a contract. Commission is not calculated until a provider agreement says when a customer counts as
+          acquired.
         </p>
         <p>
-          CompareX does not take card payments and does not ask for a provider password. The optional sharing preference on your account is stored only. Nothing is sent to a provider, because no integration is connected.
-        </p>
-        <p>
-          This page is product information for the preview. It is not a substitute for legal advice, and it does not mean an Austrian business has been registered.
+          The operating structure under consideration is an Austrian sole proprietorship. That still needs legal and
+          trade-licence verification and is not stated here as completed.
         </p>
       </div>
     </Container>
